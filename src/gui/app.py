@@ -41,6 +41,7 @@ from core import size_control as size_control_module
 from core.document import Document, Source, SourceError
 from core.size_control import format_bytes_as_size as _format_size
 import diagnostics
+import manual
 from gui import theme
 from gui.cover_dialog import CoverSheetDialog, SenderFrame
 from gui.icons import IconSet
@@ -387,6 +388,7 @@ class CustomProfileDialog(tk.Toplevel):
         self.transient(master)
         theme.place_over(self, master)
         self.grab_set()
+        self.bind("<Escape>", lambda _e: self.destroy())      # ［キャンセル］と同じ（Ver215。2026-12-19 班長了承）
         _bring_to_front(self)
 
     def _on_save(self) -> None:
@@ -845,13 +847,16 @@ class VaFaxApp(TkinterDnD.Tk):
         # ［ヘルプ］→［診断情報をコピー］（2026-11-10 班長決定：Pythonのツールに、
         # 次の版上げのときに入れる）。不具合をAI・作成者に相談するときに渡す文を作る。
         help_menu = tk.Menu(menubar, tearoff=False)
+        # 先頭は、使い方を調べる［操作マニュアルを開く］（2026-12-29 班長指示。manual.py）
+        help_menu.add_command(label="操作マニュアルを開く", command=self._open_manual)
+        help_menu.add_separator()
         help_menu.add_command(label="診断情報をコピー", command=self._copy_diagnostics)
         help_menu.add_separator()
         help_menu.add_command(label=f"{APP_NAME} について", command=self._show_about)
         menubar.add_cascade(label="ヘルプ", menu=help_menu)
 
         self.config(menu=menubar)
-        self._file_menu = file_menu
+        self._file_menu, self._help_menu = file_menu, help_menu
 
     def about_text(self) -> str:
         """「について」の5行（標準 01「について」：名前と版・1行の説明・空の行・VBAアセット・ライセンス）。"""
@@ -859,6 +864,19 @@ class VaFaxApp(TkinterDnD.Tk):
 
     def _show_about(self) -> None:
         messagebox.showinfo(APP_NAME, self.about_text(), parent=self)
+
+    def _open_manual(self) -> None:
+        """今の版の操作マニュアル（PDF）を、PDF に関連付けたソフトで開く（manual.py。2026-12-29 班長指示）。"""
+        path = manual.find()
+        if path is None:
+            messagebox.showwarning(APP_NAME, manual.missing_message(), parent=self)
+            return
+        try:
+            manual.open_file(path)
+        except OSError as e:
+            self._errors.record(e, "操作マニュアルを開く")
+            messagebox.showerror(APP_NAME, "操作マニュアルを開けませんでした。\n\nPDF を開くソフト（Microsoft Edge、Adobe "
+                                 "Acrobat Reader など）が、このパソコンで使えるかを確かめてください。", parent=self)
 
     # ------------------------------------------------------------------ 診断情報
 

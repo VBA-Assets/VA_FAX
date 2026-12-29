@@ -634,14 +634,14 @@ def test_options_has_no_settings_menu(app):
 
 
 def test_help_menu_and_about(app):
-    """［ヘルプ］は「診断情報をコピー／区切り／VA FAX について」。「について」は5行（標準 01「について」）。"""
+    """［ヘルプ］は「操作マニュアルを開く／区切り／診断情報をコピー／区切り／VA FAX について」。「について」は5行（標準 01「について」）。"""
     menubar = app.nametowidget(app.cget("menu"))
     help_index = [i for i in range(menubar.index("end") + 1)
                   if menubar.type(i) == "cascade" and menubar.entrycget(i, "label") == "ヘルプ"][0]
     menu = app.nametowidget(menubar.entrycget(help_index, "menu"))
     entries = [menu.entrycget(i, "label") if menu.type(i) == "command" else "―"
                for i in range(menu.index("end") + 1)]
-    assert entries == ["診断情報をコピー", "―", "VA FAX について"]
+    assert entries == ["操作マニュアルを開く", "―", "診断情報をコピー", "―", "VA FAX について"]
     from version import VERSION_LABEL
     assert app.about_text().split("\n") == [
         f"VA FAX  {VERSION_LABEL}", "FAX送信用PDFの準備（ページの編集・送付書・変換・容量調整）", "",

@@ -60,7 +60,7 @@ RUNTIME_PACKAGES = {"pypdfium2": "pypdfium2", "pypdfium2_raw": "pypdfium2", "PIL
 # MIT License と両立するライセンス（配布の情報の License・Classifier に、どれかの語が入っていること）
 COMPATIBLE = ("MIT", "BSD", "Apache", "PSF", "Python Software Foundation", "ISC", "HPND", "MIT-CMU", "Zlib")
 # src の直下の、このツール自身のモジュール（VA FAX は src をパッケージにしていない。CLAUDE.md「標準と違う所」）
-OWN_MODULES = {"config", "core", "gui", "diagnostics", "logging_setup", "version", "main"}
+OWN_MODULES = {"config", "core", "gui", "diagnostics", "logging_setup", "manual", "version", "main"}
 
 
 def _imported_top_modules():
